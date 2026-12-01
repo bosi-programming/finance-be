@@ -9,3 +9,6 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+async-trait = "0.1"
+domain = { path = "../domain" }
+thiserror = "2"

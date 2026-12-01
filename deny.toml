@@ -1,5 +1,6 @@
 [graph]
 all-features = true
+exclude-dev = true
 
 [advisories]
 version = 2
@@ -28,7 +29,7 @@ deny = [
   { name = "sqlx", wrappers = ["infra", "server"] },
   { name = "axum", wrappers = ["finance-http", "mcp", "server"] },
   { name = "rmcp", wrappers = ["mcp", "server"] },
-  { name = "tracing", wrappers = ["finance-http", "mcp", "server"] },
+  { name = "tracing", wrappers = ["finance-http", "mcp", "server", "sqlx-core", "sqlx-postgres"] },
   { name = "anyhow", wrappers = ["server"] },
   { name = "infra", wrappers = ["server"] },
   { name = "application", wrappers = ["infra", "finance-http", "mcp", "server"] },
