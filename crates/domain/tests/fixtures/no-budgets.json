@@ -1,0 +1,18 @@
+{
+  "state": {
+    "version": "v0",
+    "salary": 5000,
+    "budgets": []
+  },
+  "expected": {
+    "salary": 5000,
+    "fixedTotal": 0,
+    "percentageTotal": 0,
+    "remainder": 5000,
+    "remaining": 5000,
+    "allocations": [],
+    "categoryTotals": {},
+    "error": null,
+    "warning": null
+  }
+}

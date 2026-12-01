@@ -1,0 +1,53 @@
+{
+  "state": {
+    "version": "v0",
+    "salary": 0,
+    "budgets": [
+      {
+        "id": "rent",
+        "name": "Rent",
+        "type": "fixed",
+        "value": 11.15,
+        "category": "Housing"
+      },
+      {
+        "id": "travel",
+        "name": "Travel",
+        "type": "percentage",
+        "value": 10,
+        "category": "Hobbies"
+      }
+    ]
+  },
+  "expected": {
+    "salary": 0,
+    "fixedTotal": 11.15,
+    "percentageTotal": -1.12,
+    "remainder": -11.15,
+    "remaining": -10.030000000000001,
+    "allocations": [
+      {
+        "id": "rent",
+        "name": "Rent",
+        "type": "fixed",
+        "value": 11.15,
+        "category": "Housing",
+        "amount": 11.15
+      },
+      {
+        "id": "travel",
+        "name": "Travel",
+        "type": "percentage",
+        "value": 10,
+        "category": "Hobbies",
+        "amount": -1.12
+      }
+    ],
+    "categoryTotals": {
+      "Housing": 11.15,
+      "Hobbies": -1.12
+    },
+    "error": null,
+    "warning": "Fixed budgets exceed the salary"
+  }
+}

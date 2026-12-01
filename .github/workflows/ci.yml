@@ -18,5 +18,6 @@ jobs:
       - run: cargo clippy --workspace --all-targets
       - uses: EmbarkStudios/cargo-deny-action@v2
       - run: scripts/tests/one-item-per-file.test.sh
+      - run: scripts/tests/compare-fixtures.test.sh
       - run: scripts/one-item-per-file crates
       - run: cargo test --workspace

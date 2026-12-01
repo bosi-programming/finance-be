@@ -1,0 +1,67 @@
+{
+  "state": {
+    "version": "v0",
+    "salary": 1000,
+    "budgets": [
+      {
+        "id": "a",
+        "name": "A",
+        "type": "percentage",
+        "value": 33.33,
+        "category": "Third"
+      },
+      {
+        "id": "b",
+        "name": "B",
+        "type": "percentage",
+        "value": 33.33,
+        "category": "Third"
+      },
+      {
+        "id": "c",
+        "name": "C",
+        "type": "percentage",
+        "value": 33.33,
+        "category": "Third"
+      }
+    ]
+  },
+  "expected": {
+    "salary": 1000,
+    "fixedTotal": 0,
+    "percentageTotal": 999.9000000000001,
+    "remainder": 1000,
+    "remaining": 0.09999999999990905,
+    "allocations": [
+      {
+        "id": "a",
+        "name": "A",
+        "type": "percentage",
+        "value": 33.33,
+        "category": "Third",
+        "amount": 333.3
+      },
+      {
+        "id": "b",
+        "name": "B",
+        "type": "percentage",
+        "value": 33.33,
+        "category": "Third",
+        "amount": 333.3
+      },
+      {
+        "id": "c",
+        "name": "C",
+        "type": "percentage",
+        "value": 33.33,
+        "category": "Third",
+        "amount": 333.3
+      }
+    ],
+    "categoryTotals": {
+      "Third": 999.9000000000001
+    },
+    "error": null,
+    "warning": null
+  }
+}

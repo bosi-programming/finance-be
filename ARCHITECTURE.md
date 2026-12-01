@@ -62,7 +62,7 @@ graph LR
 | AR-NAM-01 | Each use case must live in its own file, `<entity>/<verb>.rs` | review | Active |
 | AR-NAM-02 | Each file must hold one public item | `scripts/one-item-per-file`, review | Active |
 | AR-TST-01 | Each layer must test itself with the fakes listed for it | review | Active |
-| AR-TST-02 | The Rust and TypeScript calculations must pass the same JSON cases | script, test | Active |
+| AR-TST-02 | The Rust and TypeScript calculations must pass the same JSON cases | `scripts/compare-fixtures`, `crates/domain/tests/fixtures.rs` | Active |
 | AR-TST-03 | Unit tests must live in `<name>/tests.rs`, not inline | `scripts/one-item-per-file`, review | Active |
 
 ### AR-BND-01 — One crate per layer
@@ -292,7 +292,7 @@ graph LR
 - **Applies to:** `crates/domain/tests/fixtures/**`, `../finance/samples/**`
 - **Evidence:** no code yet. The front has 4 sample files in `../finance/samples/` and examples in `../finance/docs/budget-domain-model.md`.
 - **Exceptions:** None.
-- **Enforced by:** a compare script in the local pre-commit hook, where both repos sit side by side; a domain test that runs every fixture.
+- **Enforced by:** `scripts/compare-fixtures` in `.githooks/pre-commit`, where both repos sit side by side; `crates/domain/tests/fixtures.rs`, which runs every fixture. The expected results come from running the TypeScript `allocateBudgets` on each case.
 - **Status:** Active
 - **Decided:** 2026-12-01, by the owner.
 

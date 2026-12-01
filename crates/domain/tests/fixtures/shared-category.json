@@ -1,0 +1,68 @@
+{
+  "state": {
+    "version": "v0",
+    "salary": 5000,
+    "budgets": [
+      {
+        "id": "rent",
+        "name": "Rent",
+        "type": "fixed",
+        "value": 2000,
+        "category": "Housing"
+      },
+      {
+        "id": "net",
+        "name": "Internet",
+        "type": "percentage",
+        "value": 10,
+        "category": "Housing"
+      },
+      {
+        "id": "savings",
+        "name": "Savings",
+        "type": "percentage",
+        "value": 30,
+        "category": "Savings"
+      }
+    ]
+  },
+  "expected": {
+    "salary": 5000,
+    "fixedTotal": 2000,
+    "percentageTotal": 1200,
+    "remainder": 3000,
+    "remaining": 1800,
+    "allocations": [
+      {
+        "id": "rent",
+        "name": "Rent",
+        "type": "fixed",
+        "value": 2000,
+        "category": "Housing",
+        "amount": 2000
+      },
+      {
+        "id": "net",
+        "name": "Internet",
+        "type": "percentage",
+        "value": 10,
+        "category": "Housing",
+        "amount": 300
+      },
+      {
+        "id": "savings",
+        "name": "Savings",
+        "type": "percentage",
+        "value": 30,
+        "category": "Savings",
+        "amount": 900
+      }
+    ],
+    "categoryTotals": {
+      "Housing": 2300,
+      "Savings": 900
+    },
+    "error": null,
+    "warning": null
+  }
+}

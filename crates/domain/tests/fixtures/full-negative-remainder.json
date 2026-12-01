@@ -1,0 +1,69 @@
+{
+  "state": {
+    "version": "v0",
+    "salary": 1000,
+    "budgets": [
+      {
+        "id": "rent",
+        "name": "Rent",
+        "type": "fixed",
+        "value": 1500,
+        "category": "Housing"
+      },
+      {
+        "id": "a",
+        "name": "A",
+        "type": "percentage",
+        "value": 70,
+        "category": "A"
+      },
+      {
+        "id": "b",
+        "name": "B",
+        "type": "percentage",
+        "value": 30,
+        "category": "B"
+      }
+    ]
+  },
+  "expected": {
+    "salary": 1000,
+    "fixedTotal": 1500,
+    "percentageTotal": -500,
+    "remainder": -500,
+    "remaining": 0,
+    "allocations": [
+      {
+        "id": "rent",
+        "name": "Rent",
+        "type": "fixed",
+        "value": 1500,
+        "category": "Housing",
+        "amount": 1500
+      },
+      {
+        "id": "a",
+        "name": "A",
+        "type": "percentage",
+        "value": 70,
+        "category": "A",
+        "amount": -350
+      },
+      {
+        "id": "b",
+        "name": "B",
+        "type": "percentage",
+        "value": 30,
+        "category": "B",
+        "amount": -150
+      }
+    ],
+    "categoryTotals": {
+      "Housing": 1500,
+      "A": -350,
+      "B": -150
+    },
+    "error": null,
+    "warning": "Fixed budgets exceed the salary"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "state": {
+    "version": "v0",
+    "salary": 5000,
+    "budgets": [
+      {
+        "id": "rent",
+        "name": "Rent",
+        "type": "fixed",
+        "value": 4999.99,
+        "category": "Housing"
+      },
+      {
+        "id": "net",
+        "name": "Internet",
+        "type": "fixed",
+        "value": 0.01,
+        "category": "Housing"
+      },
+      {
+        "id": "travel",
+        "name": "Travel",
+        "type": "percentage",
+        "value": 10,
+        "category": "Hobbies"
+      }
+    ]
+  },
+  "expected": {
+    "salary": 5000,
+    "fixedTotal": 5000,
+    "percentageTotal": 0,
+    "remainder": 0,
+    "remaining": 0,
+    "allocations": [
+      {
+        "id": "rent",
+        "name": "Rent",
+        "type": "fixed",
+        "value": 4999.99,
+        "category": "Housing",
+        "amount": 4999.99
+      },
+      {
+        "id": "net",
+        "name": "Internet",
+        "type": "fixed",
+        "value": 0.01,
+        "category": "Housing",
+        "amount": 0.01
+      },
+      {
+        "id": "travel",
+        "name": "Travel",
+        "type": "percentage",
+        "value": 10,
+        "category": "Hobbies",
+        "amount": 0
+      }
+    ],
+    "categoryTotals": {
+      "Housing": 5000,
+      "Hobbies": 0
+    },
+    "error": null,
+    "warning": null
+  }
+}
