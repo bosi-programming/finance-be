@@ -2,6 +2,7 @@ mod accounts;
 mod allocations;
 mod app_state;
 mod email_error;
+mod oauth;
 mod repository_error;
 
 #[cfg(test)]
@@ -16,4 +17,8 @@ pub use app_state::{
     AppStateError, AppStateRepository, AppStates, AppStatesService, StoredAppState,
 };
 pub use email_error::EmailError;
+pub use oauth::{
+    AccessTokensRepository, AuthCodeRecord, AuthCodesRepository, OAuthClient,
+    OAuthClientsRepository,
+};
 pub use repository_error::RepositoryError;
