@@ -30,7 +30,7 @@ deny = [
   { name = "sqlx", wrappers = ["infra", "server"] },
   { name = "axum", wrappers = ["finance-http", "mcp", "server"] },
   { name = "rmcp", wrappers = ["mcp", "server"] },
-  { name = "tracing", wrappers = ["finance-http", "mcp", "server", "sqlx-core", "sqlx-postgres"] },
+  { name = "tracing", wrappers = ["finance-http", "mcp", "server", "axum", "axum-core", "tower", "tracing-subscriber", "sqlx-core", "sqlx-postgres"] },
   { name = "anyhow", wrappers = ["server"] },
   { name = "infra", wrappers = ["server"] },
   { name = "application", wrappers = ["infra", "finance-http", "mcp", "server"] },

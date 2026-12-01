@@ -20,7 +20,7 @@ One Cargo workspace, one crate per layer.
 | `crates/infra/` | Postgres access through `sqlx`; implements the repository traits | `application`, `domain` |
 | `crates/http/` (package `finance-http`, so it does not clash with the `http` crate) | REST routes, request parsing, login extractor, error to status code | `application`, `domain` |
 | `crates/mcp/` | MCP tools over streamable HTTP, error to tool error | `application`, `domain` |
-| `crates/server/` | The binary: wires `infra` into `application`, mounts `http` and `mcp` | all crates |
+| `crates/server/` | The binary: wires `infra` into `application`, mounts `http` and `mcp`. Its `lib.rs` exposes `build_app` and `Config` so e2e tests start the real app | all crates |
 
 Libraries: `axum`, `tokio`, `sqlx`, `rmcp`, `serde`, `thiserror`, `async-trait`, `argon2`, `tracing`, `utoipa`, `garde` or `validator`, `testcontainers`, and `anyhow` in `server` only.
 

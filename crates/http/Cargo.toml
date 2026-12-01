@@ -12,3 +12,15 @@ name = "finance_http"
 workspace = true
 
 [dependencies]
+application = { path = "../application" }
+async-trait = "0.1"
+axum = "0.8"
+domain = { path = "../domain" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+tracing = "0.1"
+
+[dev-dependencies]
+http-body-util = "0.1"
+tokio = { version = "1", features = ["macros", "rt"] }
+tower = { version = "0.5", features = ["util"] }
