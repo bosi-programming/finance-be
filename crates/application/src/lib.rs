@@ -18,7 +18,7 @@ pub use app_state::{
 };
 pub use email_error::EmailError;
 pub use oauth::{
-    AccessTokensRepository, AuthCodeRecord, AuthCodesRepository, OAuthClient,
-    OAuthClientsRepository,
+    AccessToken, AccessTokensRepository, AuthCodeRecord, AuthCodesRepository, AuthorizeRequest,
+    OAuth, OAuthClient, OAuthClientsRepository, OAuthError, OAuthService,
 };
 pub use repository_error::RepositoryError;
