@@ -10,6 +10,7 @@ use infra::{
     PgOAuthClientsRepository, PgSessionsRepository, PgUsersRepository, SmtpEmailSender,
     run_migrations,
 };
+use mcp::{McpState, mcp_router};
 use sqlx::postgres::PgPoolOptions;
 use tower_http::cors::CorsLayer;
 
@@ -32,7 +33,16 @@ pub async fn build_app(config: &Config) -> Result<Router> {
         Arc::new(PgAuthCodesRepository::new(pool.clone())),
         Arc::new(PgAccessTokensRepository::new(pool.clone())),
     );
-    let app_states = AppStates::new(Arc::new(PgAppStateRepository::new(pool)));
+    let accounts: Arc<dyn application::AccountsService> = Arc::new(accounts);
+    let oauth: Arc<dyn application::OAuthService> = Arc::new(oauth);
+    let app_states: Arc<dyn application::AppStatesService> =
+        Arc::new(AppStates::new(Arc::new(PgAppStateRepository::new(pool))));
+    let mcp = mcp_router(McpState {
+        accounts: accounts.clone(),
+        oauth: oauth.clone(),
+        app_states: app_states.clone(),
+        public_url: config.public_url.clone(),
+    });
     let origins = config
         .cors_origins
         .iter()
@@ -43,10 +53,11 @@ pub async fn build_app(config: &Config) -> Result<Router> {
         .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE])
         .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE]);
     Ok(router(ApiState::new(
-        Arc::new(accounts),
-        Arc::new(app_states),
-        Arc::new(oauth),
+        accounts,
+        app_states,
+        oauth,
         &config.public_url,
     ))
+    .merge(mcp)
     .layer(cors))
 }

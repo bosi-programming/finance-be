@@ -14,6 +14,7 @@ application = { path = "../application" }
 axum = "0.8"
 finance-http = { path = "../http" }
 infra = { path = "../infra" }
+mcp = { path = "../mcp" }
 sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
 tower-http = { version = "0.6", features = ["cors"] }

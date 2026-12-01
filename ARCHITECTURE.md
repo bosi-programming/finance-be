@@ -19,7 +19,7 @@ One Cargo workspace, one crate per layer.
 | `crates/application/` | Use cases and the repository traits they need | `domain` |
 | `crates/infra/` | Postgres access through `sqlx`; implements the repository traits | `application`, `domain` |
 | `crates/http/` (package `finance-http`, so it does not clash with the `http` crate) | REST routes, request parsing, login extractor, error to status code | `application`, `domain` |
-| `crates/mcp/` | MCP tools over streamable HTTP, error to tool error | `application`, `domain` |
+| `crates/mcp/` | MCP tools over streamable HTTP, error to tool error; its own login middleware on `axum` | `application`, `domain` |
 | `crates/server/` | The binary: wires `infra` into `application`, mounts `http` and `mcp`. Its `lib.rs` exposes `build_app` and `Config` so e2e tests start the real app | all crates |
 
 Libraries: `axum`, `tokio`, `sqlx`, `rmcp`, `serde`, `thiserror`, `async-trait`, `argon2`, `tracing`, `utoipa`, `garde` or `validator`, `testcontainers`, and `anyhow` in `server` only.
@@ -210,7 +210,7 @@ graph LR
 
 ### AR-PAT-02 — Login required by default
 
-- **Rule:** Every `http` handler and every `mcp` tool must take the `AuthUser` extractor; routes without login must be listed in one allowlist module.
+- **Rule:** Every `http` handler must take the `AuthUser` extractor, and every `mcp` tool must read `McpUser`, which the `/mcp` login middleware sets; routes without login must be listed in one allowlist module (`crates/http/src/open_routes.rs`).
 - **Why:** The API and the MCP must run only for a logged-in user, so nobody reads another person's private data.
 - **Applies to:** `crates/http/src/routes/**`, `crates/mcp/src/tools/**`
 - **Evidence:** no code yet.
