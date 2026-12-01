@@ -1,9 +1,38 @@
+mod accounts_error;
+mod accounts_service;
+mod accounts_use_cases;
+mod authenticate;
+mod confirm;
+mod email_sender;
 mod email_tokens_repository;
+mod hash_password;
+mod hash_token;
+mod log_in;
+mod log_out;
+mod new_token;
+mod normalize_email;
 mod sessions_repository;
+mod sign_up;
 mod user_record;
 mod users_repository;
+mod verify_password;
 
+pub use accounts_error::AccountsError;
+pub use accounts_service::AccountsService;
+pub use accounts_use_cases::Accounts;
+pub use email_sender::EmailSender;
 pub use email_tokens_repository::EmailTokensRepository;
 pub use sessions_repository::SessionsRepository;
 pub use user_record::UserRecord;
 pub use users_repository::UsersRepository;
+
+pub(crate) use authenticate::authenticate;
+pub(crate) use confirm::confirm;
+pub(crate) use hash_password::hash_password;
+pub(crate) use hash_token::hash_token;
+pub(crate) use log_in::log_in;
+pub(crate) use log_out::log_out;
+pub(crate) use new_token::new_token;
+pub(crate) use normalize_email::normalize_email;
+pub(crate) use sign_up::sign_up;
+pub(crate) use verify_password::verify_password;
