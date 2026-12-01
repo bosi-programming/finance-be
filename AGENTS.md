@@ -1,6 +1,6 @@
 # finance-be
 
-Rust back-end for the finance front-end at `../finance`.
+Rust back-end for the finance front-end at `../Finance`.
 
 ## Architecture
 
