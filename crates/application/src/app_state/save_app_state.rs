@@ -11,6 +11,6 @@ pub(crate) async fn save_app_state(
     user_id: UserId,
     state: AppState,
 ) -> Result<StoredAppState, AppStateError> {
-    validate_app_state(&state)?;
+    validate_app_state(&state).map_err(AppStateError::Invalid)?;
     Ok(app_states.repository.save(user_id, &state).await?)
 }

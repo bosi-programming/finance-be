@@ -2,10 +2,8 @@ use std::collections::HashSet;
 
 use domain::AppState;
 
-use crate::AppStateError;
-
-pub(crate) fn validate_app_state(state: &AppState) -> Result<(), AppStateError> {
-    let invalid = |message: &str| Err(AppStateError::Invalid(message.to_owned()));
+pub(crate) fn validate_app_state(state: &AppState) -> Result<(), String> {
+    let invalid = |message: &str| Err(message.to_owned());
     if !state.salary.is_finite() || state.salary < 0.0 {
         return invalid("salary must be a number of 0 or more");
     }

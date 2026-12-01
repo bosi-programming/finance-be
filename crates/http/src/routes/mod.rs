@@ -1,5 +1,6 @@
 mod accounts;
 mod all_routes;
+mod allocations;
 mod app_state;
 mod credentials;
 mod health;

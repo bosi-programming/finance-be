@@ -1,4 +1,4 @@
-use application::{AccountsError, AppStateError};
+use application::{AccountsError, AllocationError, AppStateError};
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -45,6 +45,12 @@ impl From<AccountsError> for ApiError {
             }
         };
         Self::new(status, error.to_string())
+    }
+}
+
+impl From<AllocationError> for ApiError {
+    fn from(error: AllocationError) -> Self {
+        Self::new(StatusCode::UNPROCESSABLE_ENTITY, error.to_string())
     }
 }
 

@@ -2334,6 +2334,7 @@ dependencies = [
  "finance-http",
  "infra",
  "reqwest",
+ "serde",
  "serde_json",
  "sha2",
  "sqlx",
