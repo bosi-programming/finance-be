@@ -15,6 +15,7 @@ mod sessions_repository;
 mod sign_up;
 mod user_record;
 mod users_repository;
+mod verify_credentials;
 mod verify_password;
 
 pub use accounts_error::AccountsError;
@@ -35,4 +36,5 @@ pub(crate) use log_out::log_out;
 pub(crate) use new_token::new_token;
 pub(crate) use normalize_email::normalize_email;
 pub(crate) use sign_up::sign_up;
+pub(crate) use verify_credentials::verify_credentials;
 pub(crate) use verify_password::verify_password;

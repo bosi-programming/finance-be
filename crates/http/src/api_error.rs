@@ -1,6 +1,6 @@
-use application::{AccountsError, AllocationError, AppStateError};
+use application::{AccountsError, AllocationError, AppStateError, OAuthError};
 use axum::Json;
-use axum::http::StatusCode;
+use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
 
@@ -8,6 +8,7 @@ use serde_json::json;
 pub struct ApiError {
     status: StatusCode,
     message: String,
+    www_authenticate: Option<String>,
 }
 
 impl ApiError {
@@ -15,6 +16,14 @@ impl ApiError {
         Self {
             status,
             message: message.into(),
+            www_authenticate: None,
+        }
+    }
+
+    pub fn login_required(resource_metadata: &str) -> Self {
+        Self {
+            www_authenticate: Some(format!(r#"Bearer resource_metadata="{resource_metadata}""#)),
+            ..Self::unauthorized()
         }
     }
 
@@ -66,8 +75,27 @@ impl From<AppStateError> for ApiError {
     }
 }
 
+impl From<OAuthError> for ApiError {
+    fn from(error: OAuthError) -> Self {
+        match error {
+            OAuthError::Repository(_) => Self::internal(&error),
+            OAuthError::Unauthorized => Self::unauthorized(),
+            _ => Self::new(StatusCode::BAD_REQUEST, error.to_string()),
+        }
+    }
+}
+
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        (self.status, Json(json!({ "error": self.message }))).into_response()
+        let mut response = (self.status, Json(json!({ "error": self.message }))).into_response();
+        if let Some(value) = self
+            .www_authenticate
+            .and_then(|value| HeaderValue::from_str(&value).ok())
+        {
+            response
+                .headers_mut()
+                .insert(header::WWW_AUTHENTICATE, value);
+        }
+        response
     }
 }

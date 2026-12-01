@@ -4,6 +4,7 @@ mod allocations;
 mod app_state;
 mod credentials;
 mod health;
+mod oauth;
 mod route;
 mod sessions;
 

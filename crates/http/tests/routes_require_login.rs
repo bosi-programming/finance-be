@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use application::{
-    AccountsError, AccountsService, AppStateError, AppStatesService, StoredAppState,
+    AccessToken, AccountsError, AccountsService, AppStateError, AppStatesService, AuthorizeRequest,
+    OAuthClient, OAuthError, OAuthService, StoredAppState,
 };
 use async_trait::async_trait;
 use axum::body::Body;
@@ -28,6 +29,36 @@ impl AccountsService for RefuseEveryToken {
     }
     async fn authenticate(&self, _: &str) -> Result<UserId, AccountsError> {
         Err(AccountsError::Unauthorized)
+    }
+    async fn verify_credentials(&self, _: &str, _: &str) -> Result<UserId, AccountsError> {
+        Err(AccountsError::InvalidCredentials)
+    }
+}
+
+struct NoOAuth;
+
+#[async_trait]
+impl OAuthService for NoOAuth {
+    async fn register_client(&self, _: Vec<String>) -> Result<OAuthClient, OAuthError> {
+        Err(OAuthError::InvalidRedirectUri)
+    }
+    async fn check_authorize(&self, _: &AuthorizeRequest) -> Result<(), OAuthError> {
+        Err(OAuthError::InvalidClient)
+    }
+    async fn authorize(&self, _: &AuthorizeRequest, _: UserId) -> Result<String, OAuthError> {
+        Err(OAuthError::InvalidClient)
+    }
+    async fn exchange_code(
+        &self,
+        _: &str,
+        _: &str,
+        _: &str,
+        _: &str,
+    ) -> Result<AccessToken, OAuthError> {
+        Err(OAuthError::InvalidGrant)
+    }
+    async fn authenticate_access_token(&self, _: &str) -> Result<UserId, OAuthError> {
+        Err(OAuthError::Unauthorized)
     }
 }
 
@@ -64,6 +95,8 @@ async fn every_route_outside_the_allowlist_requires_login() {
             let app = router(ApiState::new(
                 Arc::new(RefuseEveryToken),
                 Arc::new(NoAppStates),
+                Arc::new(NoOAuth),
+                "https://api.test",
             ));
             let mut request = Request::builder().method(method).uri(path);
             if let Some(value) = authorization {

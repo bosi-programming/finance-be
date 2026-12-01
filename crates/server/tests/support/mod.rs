@@ -51,6 +51,7 @@ pub(crate) async fn stack() -> Stack {
             confirm_url: format!("{base}/accounts/confirm"),
         },
         cors_origins: vec!["https://finance.felipebosi.com".to_owned()],
+        public_url: base.clone(),
     };
     let app = build_app(&config).await.expect("app");
     tokio::spawn(async move { axum::serve(listener, app).await });

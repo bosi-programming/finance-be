@@ -10,6 +10,7 @@ pub struct Config {
     pub bind_addr: String,
     pub smtp: SmtpConfig,
     pub cors_origins: Vec<String>,
+    pub public_url: String,
 }
 
 impl Config {
@@ -26,7 +27,9 @@ impl Config {
             "none" => SmtpSecurity::None,
             other => anyhow::bail!("SMTP_SECURITY must be tls, starttls or none, not {other}"),
         };
-        let public_url = or("PUBLIC_URL", "https://finance-api.felipebosi.com");
+        let public_url = or("PUBLIC_URL", "https://finance-api.felipebosi.com")
+            .trim_end_matches('/')
+            .to_owned();
         let cors_origins = or("CORS_ORIGIN", "https://finance.felipebosi.com")
             .split(',')
             .map(str::trim)
@@ -45,9 +48,10 @@ impl Config {
                 username: or("SMTP_USERNAME", "contato@felipebosi.com"),
                 password: required("SMTP_PASSWORD")?,
                 from: or("SMTP_FROM", "Finance <contato@felipebosi.com>"),
-                confirm_url: format!("{}/accounts/confirm", public_url.trim_end_matches('/')),
+                confirm_url: format!("{public_url}/accounts/confirm"),
             },
             cors_origins,
+            public_url,
         })
     }
 }

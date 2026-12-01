@@ -41,4 +41,16 @@ impl AccountsService for FakeAccounts {
             Err(AccountsError::Unauthorized)
         }
     }
+
+    async fn verify_credentials(
+        &self,
+        _email: &str,
+        password: &str,
+    ) -> Result<UserId, AccountsError> {
+        if password == "correct horse" {
+            Ok(UserId(7))
+        } else {
+            Err(AccountsError::InvalidCredentials)
+        }
+    }
 }

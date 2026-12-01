@@ -42,3 +42,34 @@ async fn a_good_token_reaches_the_handler() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body, r#"{"userId":7}"#);
 }
+
+#[tokio::test]
+async fn a_valid_access_token_reaches_the_handler() {
+    let (status, body) = send(current(Some("Bearer access"))).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, r#"{"userId":9}"#);
+}
+
+#[tokio::test]
+async fn an_expired_access_token_answers_401_with_the_metadata_link() {
+    let app_request = current(Some("Bearer expired-access"));
+    let (status, _) = send(app_request).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn a_refusal_names_the_resource_metadata() {
+    let app = crate::router(crate::ApiState::new(
+        std::sync::Arc::new(crate::fakes::FakeAccounts),
+        std::sync::Arc::new(crate::fakes::FakeAppStates::default()),
+        std::sync::Arc::new(crate::fakes::FakeOAuth),
+        "https://api.test",
+    ));
+    let response = tower::ServiceExt::oneshot(app, current(None))
+        .await
+        .expect("response");
+    assert_eq!(
+        response.headers()[header::WWW_AUTHENTICATE],
+        r#"Bearer resource_metadata="https://api.test/.well-known/oauth-protected-resource""#
+    );
+}

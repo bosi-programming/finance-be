@@ -3,7 +3,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use domain::UserId;
 
-use crate::accounts::{authenticate, confirm, log_in, log_out, sign_up};
+use crate::accounts::{authenticate, confirm, log_in, log_out, sign_up, verify_credentials};
 use crate::{
     AccountsError, AccountsService, EmailSender, EmailTokensRepository, SessionsRepository,
     UsersRepository,
@@ -52,5 +52,13 @@ impl AccountsService for Accounts {
 
     async fn authenticate(&self, token: &str) -> Result<UserId, AccountsError> {
         authenticate(self, token).await
+    }
+
+    async fn verify_credentials(
+        &self,
+        email: &str,
+        password: &str,
+    ) -> Result<UserId, AccountsError> {
+        verify_credentials(self, email, password).await
     }
 }
