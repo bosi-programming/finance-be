@@ -1,4 +1,5 @@
 mod accounts;
+mod app_state;
 mod email_error;
 mod repository_error;
 
@@ -8,6 +9,9 @@ mod fakes;
 pub use accounts::{
     Accounts, AccountsError, AccountsService, EmailSender, EmailTokensRepository,
     SessionsRepository, UserRecord, UsersRepository,
+};
+pub use app_state::{
+    AppStateError, AppStateRepository, AppStates, AppStatesService, StoredAppState,
 };
 pub use email_error::EmailError;
 pub use repository_error::RepositoryError;

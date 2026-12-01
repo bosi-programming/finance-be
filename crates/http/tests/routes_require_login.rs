@@ -1,10 +1,12 @@
 use std::sync::Arc;
 
-use application::{AccountsError, AccountsService};
+use application::{
+    AccountsError, AccountsService, AppStateError, AppStatesService, StoredAppState,
+};
 use async_trait::async_trait;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use domain::UserId;
+use domain::{AppState, UserId};
 use finance_http::{ApiState, OPEN_ROUTES, mounted_routes, router};
 use tower::ServiceExt;
 
@@ -29,6 +31,18 @@ impl AccountsService for RefuseEveryToken {
     }
 }
 
+struct NoAppStates;
+
+#[async_trait]
+impl AppStatesService for NoAppStates {
+    async fn get(&self, _: UserId) -> Result<StoredAppState, AppStateError> {
+        Err(AppStateError::NotFound)
+    }
+    async fn save(&self, _: UserId, _: AppState) -> Result<StoredAppState, AppStateError> {
+        Err(AppStateError::NotFound)
+    }
+}
+
 #[tokio::test]
 async fn every_route_outside_the_allowlist_requires_login() {
     let routes = mounted_routes();
@@ -47,7 +61,10 @@ async fn every_route_outside_the_allowlist_requires_login() {
             continue;
         }
         for authorization in [None, Some("Bearer expired")] {
-            let app = router(ApiState::new(Arc::new(RefuseEveryToken)));
+            let app = router(ApiState::new(
+                Arc::new(RefuseEveryToken),
+                Arc::new(NoAppStates),
+            ));
             let mut request = Request::builder().method(method).uri(path);
             if let Some(value) = authorization {
                 request = request.header("authorization", value);

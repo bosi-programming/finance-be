@@ -1,12 +1,12 @@
 use std::sync::Arc;
 
 use anyhow::Result;
-use application::Accounts;
+use application::{Accounts, AppStates};
 use axum::Router;
 use finance_http::{ApiState, router};
 use infra::{
-    PgEmailTokensRepository, PgSessionsRepository, PgUsersRepository, SmtpEmailSender,
-    run_migrations,
+    PgAppStateRepository, PgEmailTokensRepository, PgSessionsRepository, PgUsersRepository,
+    SmtpEmailSender, run_migrations,
 };
 use sqlx::postgres::PgPoolOptions;
 
@@ -21,8 +21,12 @@ pub async fn build_app(config: &Config) -> Result<Router> {
     let accounts = Accounts::new(
         Arc::new(PgUsersRepository::new(pool.clone())),
         Arc::new(PgSessionsRepository::new(pool.clone())),
-        Arc::new(PgEmailTokensRepository::new(pool)),
+        Arc::new(PgEmailTokensRepository::new(pool.clone())),
         Arc::new(SmtpEmailSender::new(config.smtp.clone())?),
     );
-    Ok(router(ApiState::new(Arc::new(accounts))))
+    let app_states = AppStates::new(Arc::new(PgAppStateRepository::new(pool)));
+    Ok(router(ApiState::new(
+        Arc::new(accounts),
+        Arc::new(app_states),
+    )))
 }

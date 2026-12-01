@@ -5,11 +5,14 @@ use axum::http::{Request, StatusCode};
 use http_body_util::BodyExt;
 use tower::ServiceExt;
 
-use crate::fakes::FakeAccounts;
+use crate::fakes::{FakeAccounts, FakeAppStates};
 use crate::{ApiState, router};
 
 pub(crate) async fn send(request: Request<Body>) -> (StatusCode, String) {
-    let app = router(ApiState::new(Arc::new(FakeAccounts)));
+    let app = router(ApiState::new(
+        Arc::new(FakeAccounts),
+        Arc::new(FakeAppStates::default()),
+    ));
     let response = app.oneshot(request).await.expect("response");
     let status = response.status();
     let bytes = response

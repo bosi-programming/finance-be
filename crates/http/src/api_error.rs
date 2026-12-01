@@ -1,4 +1,4 @@
-use application::AccountsError;
+use application::{AccountsError, AppStateError};
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -45,6 +45,18 @@ impl From<AccountsError> for ApiError {
             }
         };
         Self::new(status, error.to_string())
+    }
+}
+
+impl From<AppStateError> for ApiError {
+    fn from(error: AppStateError) -> Self {
+        match error {
+            AppStateError::NotFound => Self::new(StatusCode::NOT_FOUND, error.to_string()),
+            AppStateError::Invalid(_) => {
+                Self::new(StatusCode::UNPROCESSABLE_ENTITY, error.to_string())
+            }
+            AppStateError::Repository(_) => Self::internal(&error),
+        }
     }
 }
 

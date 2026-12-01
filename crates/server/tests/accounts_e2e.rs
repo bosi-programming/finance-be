@@ -1,92 +1,11 @@
-use std::fmt::Write;
+#[allow(dead_code)]
+mod support;
 
 use finance_http::{OPEN_ROUTES, mounted_routes};
-use infra::{SmtpConfig, SmtpSecurity};
 use reqwest::{Client, StatusCode};
 use serde_json::{Value, json};
-use server::{Config, build_app};
-use sha2::{Digest, Sha256};
 use sqlx::PgPool;
-use testcontainers_modules::postgres::Postgres;
-use testcontainers_modules::testcontainers::core::{IntoContainerPort, WaitFor};
-use testcontainers_modules::testcontainers::runners::AsyncRunner;
-use testcontainers_modules::testcontainers::{ContainerAsync, GenericImage, ImageExt};
-
-struct Stack {
-    _postgres: ContainerAsync<Postgres>,
-    _mailpit: ContainerAsync<GenericImage>,
-    base: String,
-    mail_api: String,
-    database_url: String,
-}
-
-async fn stack() -> Stack {
-    let postgres = Postgres::default().start().await.expect("postgres");
-    let pg_port = postgres.get_host_port_ipv4(5432).await.expect("pg port");
-    let mailpit = GenericImage::new("axllent/mailpit", "v1.27")
-        .with_exposed_port(1025.tcp())
-        .with_exposed_port(8025.tcp())
-        .with_wait_for(WaitFor::message_on_stdout("accessible via"))
-        .with_env_var("MP_SMTP_AUTH_ACCEPT_ANY", "1")
-        .with_env_var("MP_SMTP_AUTH_ALLOW_INSECURE", "1")
-        .start()
-        .await
-        .expect("mailpit");
-    let smtp_port = mailpit.get_host_port_ipv4(1025).await.expect("smtp port");
-    let api_port = mailpit.get_host_port_ipv4(8025).await.expect("api port");
-
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
-        .await
-        .expect("listener");
-    let base = format!("http://{}", listener.local_addr().expect("addr"));
-    let database_url = format!("postgres://postgres:postgres@127.0.0.1:{pg_port}/postgres");
-    let config = Config {
-        database_url: database_url.clone(),
-        bind_addr: String::new(),
-        smtp: SmtpConfig {
-            host: "127.0.0.1".to_owned(),
-            port: smtp_port,
-            security: SmtpSecurity::None,
-            username: "contato@felipebosi.com".to_owned(),
-            password: "secret".to_owned(),
-            from: "Finance <contato@felipebosi.com>".to_owned(),
-            confirm_url: format!("{base}/accounts/confirm"),
-        },
-    };
-    let app = build_app(&config).await.expect("app");
-    tokio::spawn(async move { axum::serve(listener, app).await });
-
-    Stack {
-        _postgres: postgres,
-        _mailpit: mailpit,
-        base,
-        mail_api: format!("http://127.0.0.1:{api_port}/api/v1"),
-        database_url,
-    }
-}
-
-async fn confirm_link(stack: &Stack) -> String {
-    let list: Value = reqwest::get(format!("{}/messages", stack.mail_api))
-        .await
-        .expect("list")
-        .json()
-        .await
-        .expect("json");
-    let id = list["messages"][0]["ID"].as_str().expect("id").to_owned();
-    let message: Value = reqwest::get(format!("{}/message/{id}", stack.mail_api))
-        .await
-        .expect("message")
-        .json()
-        .await
-        .expect("json");
-    let text = message["Text"].as_str().expect("text");
-    let start = text.find(&stack.base).expect("link in email");
-    text[start..]
-        .split_whitespace()
-        .next()
-        .expect("link")
-        .to_owned()
-}
+use support::{confirm_link, sha256_hex, stack};
 
 fn credentials() -> Value {
     json!({ "email": "ana@example.com", "password": "correct horse" })
@@ -167,12 +86,7 @@ async fn every_closed_route_refuses_no_token_and_an_expired_token() {
     .await
     .expect("user");
     let expired = "expired-token";
-    let hash = Sha256::digest(expired.as_bytes())
-        .iter()
-        .fold(String::new(), |mut hex, byte| {
-            let _ = write!(hex, "{byte:02x}");
-            hex
-        });
+    let hash = sha256_hex(expired);
     sqlx::query(
         "insert into sessions (token_hash, user_id, expires_at) values ($1, $2, now() - interval '1 minute')",
     )
