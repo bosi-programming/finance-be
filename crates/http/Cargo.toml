@@ -1,0 +1,14 @@
+[package]
+name = "finance-http"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+name = "finance_http"
+
+[lints]
+workspace = true
+
+[dependencies]

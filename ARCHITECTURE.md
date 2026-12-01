@@ -18,7 +18,7 @@ One Cargo workspace, one crate per layer.
 | `crates/domain/` | Entities and pure rules, such as the budget allocation | std, `serde` |
 | `crates/application/` | Use cases and the repository traits they need | `domain` |
 | `crates/infra/` | Postgres access through `sqlx`; implements the repository traits | `application`, `domain` |
-| `crates/http/` | REST routes, request parsing, login extractor, error to status code | `application`, `domain` |
+| `crates/http/` (package `finance-http`, so it does not clash with the `http` crate) | REST routes, request parsing, login extractor, error to status code | `application`, `domain` |
 | `crates/mcp/` | MCP tools over streamable HTTP, error to tool error | `application`, `domain` |
 | `crates/server/` | The binary: wires `infra` into `application`, mounts `http` and `mcp` | all crates |
 
@@ -42,28 +42,28 @@ graph LR
 
 | ID | Rule | Enforced by | Status |
 |---|---|---|---|
-| AR-BND-01 | Code must live in the workspace crate of its layer | `Cargo.toml` workspace, review | Active |
+| AR-BND-01 | Code must live in the workspace crate of its layer | `Cargo.toml` `[workspace]`, review | Active |
 | AR-BND-02 | No back-end feature may become a step the front needs to work | review | Active |
-| AR-DEP-01 | `domain` must depend only on std and `serde` | `Cargo.toml`, cargo-deny | Active |
-| AR-DEP-02 | `application` must not depend on `infra`, `http`, `mcp`, `sqlx`, `axum` or `rmcp` | `Cargo.toml`, cargo-deny | Active |
-| AR-DEP-03 | Only `server` may depend on `infra` | `Cargo.toml`, cargo-deny | Active |
-| AR-DEP-04 | Only `server` may depend on `anyhow` | cargo-deny | Active |
-| AR-API-01 | Each crate must expose items only through `pub use` in `lib.rs` | `unreachable_pub` lint | Active |
+| AR-DEP-01 | `domain` must depend only on std and `serde` | `crates/domain/Cargo.toml`, `deny.toml` | Active |
+| AR-DEP-02 | `application` must not depend on `infra`, `http`, `mcp`, `sqlx`, `axum` or `rmcp` | `crates/application/Cargo.toml`, `deny.toml` | Active |
+| AR-DEP-03 | Only `server` may depend on `infra` | `deny.toml` | Active |
+| AR-DEP-04 | Only `server` may depend on `anyhow` | `deny.toml` | Active |
+| AR-API-01 | Each crate must expose items only through `pub use` in `lib.rs` | `unreachable_pub` in `Cargo.toml` | Active |
 | AR-DAT-01 | Only `infra` may talk to Postgres | AR-DEP-01..03 | Active |
 | AR-DAT-02 | Every repository method must take a `UserId` and filter by it | review, integration test | Active |
 | AR-DAT-03 | Sync must move the whole `AppState`; the last write wins | review | Active |
 | AR-ERR-01 | `domain` and `application` must return `Result` with their own `thiserror` enum | review | Active |
-| AR-ERR-02 | Only `http`, `mcp` and `server` may log | cargo-deny on `tracing` | Active |
+| AR-ERR-02 | Only `http`, `mcp` and `server` may log | `deny.toml` | Active |
 | AR-PAT-01 | Repository traits must live in `application`, injected as `Arc<dyn Trait>` | review | Active |
 | AR-PAT-02 | Every handler and tool must require login, except an allowlist in one module | review, integration test | Active |
 | AR-PAT-03 | Passwords must be stored only as `argon2` hashes; sessions as tokens in Postgres | review | Active |
 | AR-PAT-04 | The MCP server must run over streamable HTTP inside `server` | review | Active |
 | AR-PAT-05 | The back-end must act as the OAuth 2.1 server for MCP clients | review, integration test | Active |
 | AR-NAM-01 | Each use case must live in its own file, `<entity>/<verb>.rs` | review | Active |
-| AR-NAM-02 | Each file must hold one public item | script in CI, review | Active |
+| AR-NAM-02 | Each file must hold one public item | `scripts/one-item-per-file`, review | Active |
 | AR-TST-01 | Each layer must test itself with the fakes listed for it | review | Active |
 | AR-TST-02 | The Rust and TypeScript calculations must pass the same JSON cases | script, test | Active |
-| AR-TST-03 | Unit tests must live in `<name>/tests.rs`, not inline | review | Active |
+| AR-TST-03 | Unit tests must live in `<name>/tests.rs`, not inline | `scripts/one-item-per-file`, review | Active |
 
 ### AR-BND-01 — One crate per layer
 
@@ -72,7 +72,7 @@ graph LR
 - **Applies to:** `crates/**`
 - **Evidence:** no code yet.
 - **Exceptions:** None.
-- **Enforced by:** Cargo workspace layout; review for code placed in the wrong crate.
+- **Enforced by:** `[workspace] members = ["crates/*"]` in `Cargo.toml`; review for code placed in the wrong crate.
 - **Status:** Active
 - **Decided:** 2026-12-01, by the owner.
 
@@ -105,7 +105,7 @@ graph LR
 - **Applies to:** `crates/application/Cargo.toml`
 - **Evidence:** no code yet.
 - **Exceptions:** None.
-- **Enforced by:** `Cargo.toml`; cargo-deny `bans` with `wrappers`, in `deny.toml`.
+- **Enforced by:** `crates/application/Cargo.toml`; cargo-deny `bans` with `wrappers`, in `deny.toml`.
 - **Status:** Active
 - **Decided:** 2026-12-01, by the owner.
 
@@ -138,7 +138,7 @@ graph LR
 - **Applies to:** `crates/*/src/**`
 - **Evidence:** no code yet.
 - **Exceptions:** None.
-- **Enforced by:** rustc lint `unreachable_pub` set to `deny` in `[workspace.lints.rust]`.
+- **Enforced by:** rustc lint `unreachable_pub` set to `deny` in `[workspace.lints.rust]` of `Cargo.toml`; each crate opts in with `[lints] workspace = true`.
 - **Status:** Active
 - **Decided:** 2026-12-01, by the owner.
 
@@ -193,7 +193,7 @@ graph LR
 - **Applies to:** `crates/*/Cargo.toml`
 - **Evidence:** no code yet.
 - **Exceptions:** None.
-- **Enforced by:** cargo-deny `bans` with `wrappers` on `tracing`, in `deny.toml`.
+- **Enforced by:** cargo-deny `bans` with `wrappers` on `tracing`, in `deny.toml`. A third-party crate that uses `tracing`, such as `sqlx-core`, must join the wrappers list when it enters the graph.
 - **Status:** Active
 - **Decided:** 2026-12-01, by the owner.
 
@@ -270,7 +270,7 @@ graph LR
 - **Applies to:** `crates/*/src/**/*.rs`
 - **Evidence:** no code yet.
 - **Exceptions:** `lib.rs`, `mod.rs` and `main.rs` holding only `mod`, `pub use` and the wiring in `server`; `<name>/utils.rs`; `<name>/tests.rs`.
-- **Enforced by:** a script in CI that counts top-level items per file; review.
+- **Enforced by:** `scripts/one-item-per-file`, which counts public top-level items per file, run by `.githooks/pre-commit` and `.github/workflows/ci.yml`; review.
 - **Status:** Active
 - **Decided:** 2026-12-01, by the owner.
 
@@ -303,10 +303,6 @@ graph LR
 - **Applies to:** `crates/*/src/**`
 - **Evidence:** no code yet.
 - **Exceptions:** None.
-- **Enforced by:** review; the AR-NAM-02 script also flags inline `mod tests {`.
+- **Enforced by:** review; `scripts/one-item-per-file` also flags an inline `mod tests {`.
 - **Status:** Active
 - **Decided:** 2026-12-01, by the owner.
-
-## Open questions
-
-- Add the enforcement in the "Enforced by" fields (`deny.toml`, `unreachable_pub`, the one-item script, the compare hook) in the commit that creates the Cargo workspace, then run each tool. — the owner, at that commit.

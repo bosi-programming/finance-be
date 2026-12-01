@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="${1:-crates}"
+item='^pub(\([^)]*\))?[[:space:]]+((async|unsafe|const|extern)[[:space:]]+)*(fn|struct|enum|trait|type|const|static|union)[[:space:]]'
+inline_tests='^[[:space:]]*mod[[:space:]]+tests[[:space:]]*\{'
+status=0
+
+while IFS= read -r file; do
+  name="$(basename "$file")"
+  case "$name" in
+    tests.rs | utils.rs | main.rs) continue ;;
+    lib.rs | mod.rs) limit=0 ;;
+    *) limit=1 ;;
+  esac
+  count="$(grep -cE "$item" "$file" || true)"
+  if [ "$count" -gt "$limit" ]; then
+    echo "$file: $count public items, at most $limit allowed (AR-NAM-02)"
+    status=1
+  fi
+  if grep -qE "$inline_tests" "$file"; then
+    echo "$file: inline mod tests, move it to $(basename "$file" .rs)/tests.rs (AR-TST-03)"
+    status=1
+  fi
+done < <(find "$root" -path '*/target' -prune -o -path '*/src/*' -name '*.rs' -print | sort)
+
+exit "$status"
