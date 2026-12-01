@@ -120,3 +120,39 @@ async fn every_closed_route_refuses_no_token_and_an_expired_token() {
         assert_eq!(old.status(), StatusCode::UNAUTHORIZED, "{method} {path}");
     }
 }
+
+#[tokio::test]
+async fn the_front_origin_passes_the_cors_preflight() {
+    let stack = stack().await;
+    let response = Client::new()
+        .request(
+            reqwest::Method::OPTIONS,
+            format!("{}/app-state", stack.base),
+        )
+        .header("origin", "https://finance.felipebosi.com")
+        .header("access-control-request-method", "PUT")
+        .header(
+            "access-control-request-headers",
+            "authorization,content-type",
+        )
+        .send()
+        .await
+        .expect("preflight");
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(
+        response.headers()["access-control-allow-origin"],
+        "https://finance.felipebosi.com"
+    );
+
+    let other = Client::new()
+        .request(
+            reqwest::Method::OPTIONS,
+            format!("{}/app-state", stack.base),
+        )
+        .header("origin", "https://evil.example.com")
+        .header("access-control-request-method", "PUT")
+        .send()
+        .await
+        .expect("preflight");
+    assert!(other.headers().get("access-control-allow-origin").is_none());
+}
